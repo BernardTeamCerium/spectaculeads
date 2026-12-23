@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   metricRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   metric: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radii.lg,
     padding: spacing.lg,
     alignItems: 'center',
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   recCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radii.xl,
     padding: spacing.xl,
     borderWidth: 1.5,

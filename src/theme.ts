@@ -13,15 +13,15 @@ export const colors = {
   tealLight: '#5FD3E3',
   tealDeep: '#1A8AA0',
 
-  // Light screens
-  lightBg: '#EAEDF3',
-  card: '#FFFFFF',
-  text: '#1A1D3A',
-  muted: '#6E7388',
+  // App surfaces (dark theme — matches the shipped app)
+  lightBg: '#0A0E20', // app background (deep navy)
+  card: '#141B34', // elevated card surface
+  text: '#F4F6FC', // primary text
+  muted: '#8A93AC', // secondary text
 
   // Utility
   white: '#FFFFFF',
-  border: '#E2E6EF',
+  border: 'rgba(255,255,255,0.09)', // hairline on dark
   borderDark: 'rgba(255,255,255,0.10)',
   cardDark: '#20234E',
   success: '#34C77B',

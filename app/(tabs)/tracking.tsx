@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   sectionHead: { marginTop: spacing.sm, marginBottom: spacing.md },
   caption: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
 
-  horizonRow: { flexDirection: 'row', backgroundColor: 'rgba(32,35,78,0.05)', borderRadius: radii.pill, padding: 4, marginBottom: spacing.lg },
+  horizonRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radii.pill, padding: 4, marginBottom: spacing.lg },
   horizonPill: { flex: 1, paddingVertical: 8, borderRadius: radii.pill, alignItems: 'center' },
   horizonPillOn: { backgroundColor: colors.indigo },
   horizonText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   leadStat: { flex: 1, alignItems: 'center' },
   leadStatV: { fontFamily: fonts.heading, fontSize: 20, color: colors.indigo },
   leadStatL: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
-  leadStatDiv: { width: 1, height: 28, backgroundColor: 'rgba(32,35,78,0.12)' },
+  leadStatDiv: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.12)' },
 
   valueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 7 },
   valueText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
   oblDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
   cfRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 6 },
   cfLabel: { width: 62, fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  cfBarArea: { flex: 1, height: 18, backgroundColor: 'rgba(32,35,78,0.05)', borderRadius: radii.sm, justifyContent: 'center' },
+  cfBarArea: { flex: 1, height: 18, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: radii.sm, justifyContent: 'center' },
   cfBar: { height: 18, borderRadius: radii.sm, backgroundColor: colors.teal },
   cfValue: { width: 62, textAlign: 'right', fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text },
 
@@ -461,13 +461,13 @@ const styles = StyleSheet.create({
   actionText: { flex: 1, fontFamily: fonts.body, fontSize: 14, color: colors.text, lineHeight: 20 },
 
   connIntro: { fontSize: 14, marginTop: -4, marginBottom: spacing.md, lineHeight: 20 },
-  netWorthCard: { backgroundColor: colors.white, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.md },
+  netWorthCard: { backgroundColor: colors.card, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, marginBottom: spacing.md },
   netWorthLabel: { fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.muted },
   netWorthValue: { fontFamily: fonts.heading, fontSize: 28, color: colors.text, marginTop: 4, letterSpacing: -0.6 },
   netWorthSub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 2 },
 
   acctRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  acctIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(32,35,78,0.07)', alignItems: 'center', justifyContent: 'center' },
+  acctIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.07)', alignItems: 'center', justifyContent: 'center' },
   acctName: { fontFamily: fonts.bodySemi, fontSize: 15, color: colors.text },
   acctSub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 1 },
   acctRight: { alignItems: 'flex-end' },

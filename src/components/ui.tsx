@@ -87,10 +87,10 @@ export function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const STATUS_COLORS: Record<LeadStatus, { bg: string; fg: string }> = {
-  Available: { bg: 'rgba(39,183,206,0.14)', fg: colors.tealDeep },
-  Contacted: { bg: 'rgba(242,181,68,0.18)', fg: '#9A6B12' },
-  Delivered: { bg: 'rgba(32,35,78,0.10)', fg: colors.indigo },
-  'Appointment Set': { bg: 'rgba(52,199,123,0.16)', fg: '#1E8A55' },
+  Available: { bg: 'rgba(39,183,206,0.18)', fg: colors.tealLight },
+  Contacted: { bg: 'rgba(242,181,68,0.20)', fg: colors.warning },
+  Delivered: { bg: 'rgba(255,255,255,0.10)', fg: '#B9C2DC' },
+  'Appointment Set': { bg: 'rgba(52,199,123,0.20)', fg: colors.success },
 };
 
 export function StatusBadge({ status }: { status: LeadStatus }) {
@@ -137,7 +137,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radii.lg,
     padding: spacing.lg,
-    ...shadow.card,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   h1: {
     fontFamily: fonts.heading,

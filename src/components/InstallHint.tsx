@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     width: '100%',
     maxWidth: 460,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,

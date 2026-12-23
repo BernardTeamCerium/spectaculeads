@@ -1,37 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button } from '../../src/components/Button';
-import { Body, Card, Divider, Eyebrow, H1, H2 } from '../../src/components/ui';
-import { CLOSE_RATE, commissionDollars, SHOW_RATE } from '../../src/lib/incomePlan';
-import { useApp } from '../../src/state/AppState';
+import { WeeklyCheckIn } from '../../src/components/WeeklyCheckIn';
+import { computeIncomePlan, DEFAULT_PLANNER_INPUTS } from '../../src/lib/incomePlanner';
 import { colors, fonts, radii, spacing } from '../../src/theme';
-import { money } from '../../src/utils/format';
+import { compactMoney, money } from '../../src/utils/format';
 
-type Period = 'Yearly' | 'Quarterly' | 'Monthly';
-const PERIODS: Period[] = ['Yearly', 'Quarterly', 'Monthly'];
-const DIVISOR: Record<Period, number> = { Yearly: 1, Quarterly: 4, Monthly: 12 };
+const I = DEFAULT_PLANNER_INPUTS;
 
-// Rates come straight from the calc module so they can never drift from Results.
-const SHOW_PCT = Math.round(SHOW_RATE * 100);
-const CLOSE_PCT = Math.round(CLOSE_RATE * 100);
-
-export default function Plan() {
+export default function Goals() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const { planResults, planInputs, planComplete } = useApp();
-  const [period, setPeriod] = useState<Period>('Yearly');
-
-  const d = DIVISOR[period];
-  const income = Math.round(planResults.projectedIncome / d);
-  const deals = Math.ceil(planResults.dealsNeeded / d);
-  const appointments = Math.ceil(planResults.appointmentsNeeded / d);
-  const leads = Math.ceil(planResults.leadsNeeded / d);
-
-  const periodLabel = period === 'Yearly' ? 'year' : period === 'Quarterly' ? 'quarter' : 'month';
-  const isYearly = period === 'Yearly';
+  const r = computeIncomePlan(I);
+  const pctFill = Math.max(2, Math.min(100, r.pctOfGoal));
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => I.annualGoal * f);
 
   return (
     <View style={styles.screen}>
@@ -43,216 +24,209 @@ export default function Plan() {
         }}
         showsVerticalScrollIndicator={false}
       >
-        <Eyebrow>Your Plan</Eyebrow>
-        <H1 style={{ marginTop: 4 }}>Income roadmap</H1>
-
-        {!planComplete && (
-          <Card style={{ marginTop: spacing.lg, marginBottom: spacing.sm }}>
-            <Body muted>
-              This is a sample plan. Complete Income by Design to tailor it to your goals.
-            </Body>
-            <Button
-              label="Build my plan"
-              variant="teal"
-              onPress={() => router.push('/income')}
-              style={{ marginTop: spacing.md }}
-            />
-          </Card>
-        )}
-
-        {/* Period toggle */}
-        <View style={styles.tabs}>
-          {PERIODS.map((p) => {
-            const active = p === period;
-            return (
-              <Text
-                key={p}
-                onPress={() => setPeriod(p)}
-                style={[styles.tab, active ? styles.tabActive : styles.tabIdle]}
-              >
-                {p}
-              </Text>
-            );
-          })}
-        </View>
-
-        {/* Headline: target + funnel for the selected period */}
-        <View style={styles.headline}>
-          <Text style={styles.headlineLabel}>
-            {isYearly ? 'Annual income target' : `Target per ${periodLabel}`}
-          </Text>
-          <Text style={styles.headlineValue}>{money(income)}</Text>
-          <View style={styles.headlineRow}>
-            <Stat value={`${deals}`} label="deals" />
-            <View style={styles.headlineDivider} />
-            <Stat value={`${appointments}`} label="appts" />
-            <View style={styles.headlineDivider} />
-            <Stat value={`${leads}`} label="leads" />
+        {/* Header */}
+        <View style={styles.head}>
+          <View style={styles.logo}>
+            <Ionicons name="trending-up" size={20} color={colors.teal} />
+          </View>
+          <View>
+            <Text style={styles.title}>Income planner</Text>
+            <Text style={styles.sub}>Your weekly goal accountability</Text>
           </View>
         </View>
 
-        {isYearly ? (
-          <>
-            {/* Conversion goals (Yearly) */}
-            <H2 style={styles.sectionHead}>Conversion goals</H2>
-            <Card>
-              <View style={styles.goalRow}>
-                <View style={styles.goalTile}>
-                  <Text style={styles.goalValue}>{SHOW_PCT}%</Text>
-                  <Text style={styles.goalLabel}>Show rate</Text>
-                  <Text style={styles.goalHint}>leads → appointments</Text>
-                </View>
-                <View style={styles.goalSplit} />
-                <View style={styles.goalTile}>
-                  <Text style={styles.goalValue}>{CLOSE_PCT}%</Text>
-                  <Text style={styles.goalLabel}>Close rate</Text>
-                  <Text style={styles.goalHint}>appointments → deals</Text>
-                </View>
-              </View>
-            </Card>
+        {/* Weekly accountability check-in */}
+        <WeeklyCheckIn result={r} goal={I.annualGoal} />
 
-            {/* Annual breakdown */}
-            <H2 style={styles.sectionHead}>Annual breakdown</H2>
-            <Card>
-              <Row label="Net income goal" value={money(income)} />
-              <Divider />
-              <Row label="Deals to close" value={`${deals}`} />
-              <Divider />
-              <Row label="Appointments to set" value={`${appointments}`} />
-              <Divider />
-              <Row label="Leads to work" value={`${leads}`} />
-              <Divider />
-              <Row
-                label="Avg commission / deal"
-                value={`${money(commissionDollars(planInputs))} · ${planInputs.commissionPct}%`}
-              />
-            </Card>
-          </>
-        ) : (
-          <>
-            {/* Per-period breakdown (Quarterly / Monthly) */}
-            <H2 style={styles.sectionHead}>Per-{periodLabel} breakdown</H2>
-            <Card>
-              <Row label={`Income / ${periodLabel}`} value={money(income)} />
-              <Divider />
-              <Row label="Deals to close" value={`${deals}`} />
-              <Divider />
-              <Row label="Appointments to set" value={`${appointments}`} />
-              <Divider />
-              <Row label="Leads to work" value={`${leads}`} />
-            </Card>
-            <Text style={styles.caption}>
-              Your annual plan split across {d} {period === 'Quarterly' ? 'quarters' : 'months'} ·{' '}
-              {SHOW_PCT}% show rate, {CLOSE_PCT}% close rate.
+        {/* Hero: projected vs goal */}
+        <View style={styles.hero}>
+          <Text style={styles.heroLabel}>Projected annual commission</Text>
+          <Text style={styles.heroValue}>{money(r.projectedAnnual)}</Text>
+          <View style={[styles.chip, r.onTarget ? styles.chipOn : styles.chipOff]}>
+            <Ionicons
+              name={r.onTarget ? 'checkmark-circle' : 'alert-circle'}
+              size={14}
+              color={r.onTarget ? colors.success : colors.warning}
+            />
+            <Text style={[styles.chipText, { color: r.onTarget ? colors.success : colors.warning }]}>
+              {money(Math.abs(r.delta))} {r.onTarget ? 'above goal' : 'below goal'}
             </Text>
-          </>
-        )}
-
-        <View style={styles.tipCard}>
-          <Ionicons name="bulb-outline" size={20} color={colors.teal} />
-          <Body style={{ flex: 1, fontSize: 13 }}>
-            Working roughly{' '}
-            <Text style={{ fontFamily: fonts.bodySemi }}>
-              {Math.ceil(planResults.leadsNeeded / 52)} leads/week
-            </Text>{' '}
-            keeps you on pace for this goal.
-          </Body>
+          </View>
+          <View style={styles.goalRow}>
+            <Text style={styles.goalRowL}>
+              Annual goal <Text style={styles.goalRowB}>{money(I.annualGoal)}</Text>
+            </Text>
+            <Text style={styles.goalRowR}>{r.pctOfGoal.toFixed(1)}% of goal</Text>
+          </View>
+          <View style={styles.track}>
+            <View
+              style={[styles.fill, { width: `${pctFill}%`, backgroundColor: r.onTarget ? colors.teal : colors.warning }]}
+            />
+          </View>
+          <View style={styles.ticks}>
+            {ticks.map((t, i) => (
+              <Text key={i} style={styles.tick}>{compactMoney(t)}</Text>
+            ))}
+          </View>
         </View>
+
+        {/* Weekly activity */}
+        <View style={styles.st}>
+          <Text style={styles.stH}>Weekly activity</Text>
+          <Text style={styles.stS}>{I.workingWeeks} working weeks</Text>
+        </View>
+        <View style={styles.cards3}>
+          <Mini value={`${I.leadsPerWeek}`} k="Leads" d="purchased" />
+          <Mini value={`${r.apptsPerWeek}`} k="Appointments" d={`${Math.round(I.showRate * 100)}% show rate`} />
+          <Mini value={`${r.salesPerWeek}`} k="Sales" d={`${Math.round(I.closeRate * 100)}% close rate`} />
+        </View>
+
+        <View style={styles.flow}>
+          <Text style={styles.flowL}>{money(r.soldPerWeek)} sold / week</Text>
+          <Ionicons name="arrow-forward" size={16} color={colors.teal} />
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={styles.flowV}>{money(r.commissionPerWeek)}</Text>
+            <Text style={styles.flowK}>commission / week</Text>
+          </View>
+        </View>
+
+        {/* Plan inputs */}
+        <View style={styles.st}>
+          <Text style={styles.stH}>Plan inputs</Text>
+          <Text style={styles.stS}>Industry baseline</Text>
+        </View>
+        <View style={styles.inputs}>
+          <IRow k="Leads / week" v={`${I.leadsPerWeek}`} />
+          <IRow k="Appointment show rate" v={`${Math.round(I.showRate * 100)}%`} />
+          <IRow k="Closing ratio" v={`${Math.round(I.closeRate * 100)}%`} />
+          <IRow k="Average case size" v={money(I.avgCase)} />
+          <IRow k="Commission rate" v={`${Math.round(I.commissionRate * 100)}%`} />
+          <IRow k="Working weeks" v={`${I.workingWeeks}`} last />
+        </View>
+
+        <Text style={styles.note}>
+          Accountability check-in is sent automatically every Monday at 9:00 AM. Gross commission
+          before expenses and taxes.
+        </Text>
       </ScrollView>
     </View>
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Mini({ value, k, d }: { value: string; k: string; d: string }) {
   return (
-    <View style={styles.headlineStat}>
-      <Text style={styles.hsValue}>{value}</Text>
-      <Text style={styles.hsLabel}>{label}</Text>
+    <View style={styles.mini}>
+      <Text style={styles.miniV}>{value}</Text>
+      <Text style={styles.miniK}>{k}</Text>
+      <Text style={styles.miniD}>{d}</Text>
     </View>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function IRow({ k, v, last }: { k: string; v: string; last?: boolean }) {
   return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
+    <View style={[styles.irow, last && { borderBottomWidth: 0 }]}>
+      <Text style={styles.irowK}>{k}</Text>
+      <Text style={styles.irowV}>{v}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.lightBg },
-  tabs: {
-    flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderRadius: radii.pill,
-    padding: 4,
-    marginTop: spacing.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
+  logo: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(39,183,206,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tab: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: fonts.bodySemi,
-    fontSize: 14,
-    paddingVertical: 10,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-  },
-  tabActive: { backgroundColor: colors.indigo, color: colors.white },
-  tabIdle: { color: colors.muted },
-  headline: {
+  title: { fontFamily: fonts.heading, fontSize: 22, color: colors.text, letterSpacing: -0.4 },
+  sub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 1 },
+
+  hero: {
     backgroundColor: colors.indigo,
     borderRadius: radii.xl,
     padding: spacing.xl,
     marginTop: spacing.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
   },
-  headlineLabel: { fontFamily: fonts.body, fontSize: 13, color: 'rgba(255,255,255,0.7)' },
-  headlineValue: {
-    fontFamily: fonts.heading,
-    fontSize: 40,
-    color: colors.white,
-    marginTop: 4,
-    letterSpacing: -1,
-  },
-  headlineRow: {
+  heroLabel: { fontFamily: fonts.bodyMedium, fontSize: 13, color: 'rgba(255,255,255,0.7)' },
+  heroValue: { fontFamily: fonts.heading, fontSize: 40, color: colors.white, letterSpacing: -1.5, marginTop: 4 },
+  chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: spacing.lg,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: radii.md,
-    paddingVertical: spacing.md,
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    marginTop: 10,
   },
-  headlineStat: { flex: 1, alignItems: 'center' },
-  hsValue: { fontFamily: fonts.headingSemi, fontSize: 18, color: colors.tealLight },
-  hsLabel: { fontFamily: fonts.body, fontSize: 12, color: 'rgba(255,255,255,0.6)', marginTop: 2 },
-  headlineDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.12)' },
-  sectionHead: { marginTop: spacing.xl, marginBottom: spacing.md },
-  goalRow: { flexDirection: 'row', alignItems: 'center' },
-  goalTile: { flex: 1, alignItems: 'center' },
-  goalSplit: { width: 1, height: 56, backgroundColor: colors.border },
-  goalValue: { fontFamily: fonts.heading, fontSize: 30, color: colors.teal, letterSpacing: -0.5 },
-  goalLabel: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text, marginTop: 4 },
-  goalHint: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, marginTop: 2 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowLabel: { fontFamily: fonts.body, fontSize: 15, color: colors.muted },
-  rowValue: { fontFamily: fonts.bodySemi, fontSize: 15, color: colors.text },
-  caption: {
-    fontFamily: fonts.body,
-    fontSize: 13,
-    color: colors.muted,
-    marginTop: spacing.md,
-    lineHeight: 19,
+  chipOn: { backgroundColor: 'rgba(52,199,123,0.16)' },
+  chipOff: { backgroundColor: 'rgba(242,181,68,0.18)' },
+  chipText: { fontFamily: fonts.bodyBold, fontSize: 13 },
+  goalRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.lg, marginBottom: 8 },
+  goalRowL: { fontFamily: fonts.body, fontSize: 13, color: 'rgba(255,255,255,0.7)' },
+  goalRowB: { fontFamily: fonts.bodyBold, color: colors.white },
+  goalRowR: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.tealLight },
+  track: { height: 12, borderRadius: radii.pill, backgroundColor: 'rgba(255,255,255,0.14)', overflow: 'hidden' },
+  fill: { height: 12, borderRadius: radii.pill },
+  ticks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 },
+  tick: { fontFamily: fonts.body, fontSize: 10.5, color: 'rgba(255,255,255,0.5)' },
+
+  st: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: spacing.xl, marginBottom: spacing.md },
+  stH: { fontFamily: fonts.heading, fontSize: 18, color: colors.text, letterSpacing: -0.3 },
+  stS: { fontFamily: fonts.body, fontSize: 12, color: colors.muted },
+
+  cards3: { flexDirection: 'row', gap: spacing.sm },
+  mini: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    padding: spacing.md,
   },
-  tipCard: {
+  miniV: { fontFamily: fonts.heading, fontSize: 26, color: colors.teal, letterSpacing: -1 },
+  miniK: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.text, marginTop: 3 },
+  miniD: { fontFamily: fonts.body, fontSize: 11, color: colors.muted, marginTop: 2 },
+
+  flow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.md,
-    alignItems: 'center',
     backgroundColor: 'rgba(39,183,206,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(39,183,206,0.22)',
     borderRadius: radii.lg,
     padding: spacing.lg,
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
+  flowL: { fontFamily: fonts.bodySemi, fontSize: 14, color: colors.text, flex: 1 },
+  flowV: { fontFamily: fonts.heading, fontSize: 22, color: colors.teal, letterSpacing: -0.5 },
+  flowK: { fontFamily: fonts.body, fontSize: 11, color: colors.muted },
+
+  inputs: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.lg,
+  },
+  irow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  irowK: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
+  irowV: { fontFamily: fonts.bodySemi, fontSize: 15, color: colors.text },
+
+  note: { fontFamily: fonts.body, fontSize: 12, color: colors.muted, textAlign: 'center', marginTop: spacing.lg, lineHeight: 18 },
 });

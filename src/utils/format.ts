@@ -8,6 +8,10 @@ export function money(n: number, opts: { cents?: boolean } = {}): string {
 }
 
 export function compactMoney(n: number): string {
+  if (n >= 1_000_000) {
+    const m = n / 1_000_000;
+    return `$${Number.isInteger(m) ? m : Math.round(m * 10) / 10}M`;
+  }
   if (n >= 1000) return `$${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`;
   return `$${n}`;
 }

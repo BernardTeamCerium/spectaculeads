@@ -17,7 +17,7 @@ export function TechBackdrop({ glowY = '28%' }: { glowY?: string }) {
       <Svg width="100%" height="100%">
         <Defs>
           <Pattern id={grid} width="26" height="26" patternUnits="userSpaceOnUse">
-            <Circle cx="1.2" cy="1.2" r="1.2" fill="rgba(32,35,78,0.07)" />
+            <Circle cx="1.2" cy="1.2" r="1.2" fill="rgba(255,255,255,0.07)" />
           </Pattern>
           <RadialGradient id={glow} cx="50%" cy={glowY} r="62%">
             <Stop offset="0" stopColor={colors.teal} stopOpacity={0.16} />

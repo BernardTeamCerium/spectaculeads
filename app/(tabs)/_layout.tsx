@@ -11,8 +11,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.teal,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
-          backgroundColor: colors.white,
-          borderTopColor: colors.border,
+          backgroundColor: '#0E1430',
+          borderTopColor: 'rgba(255,255,255,0.07)',
           height: Platform.OS === 'ios' ? 90 : 70,
           paddingTop: 8,
           paddingBottom: Platform.OS === 'ios' ? 30 : 12,
@@ -34,26 +34,24 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="plan"
         options={{
-          title: 'Plan',
-          tabBarIcon: ({ color, size }) => <Ionicons name="bar-chart-outline" color={color} size={size} />,
+          title: 'Goals',
+          tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
-        name="tracking"
+        name="buy"
         options={{
-          title: 'Tracking',
-          tabBarIcon: ({ color, size }) => <Ionicons name="pulse-outline" color={color} size={size} />,
+          title: 'Buy',
+          tabBarIcon: ({ color, size }) => <Ionicons name="bag-outline" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
         name="leads"
         options={{
-          title: 'Leads',
-          tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={color} size={size} />,
+          title: 'Inbox',
+          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-outline" color={color} size={size} />,
         }}
       />
-      {/* Buy stays reachable (Home/Plan/Results CTAs) but not as its own tab. */}
-      <Tabs.Screen name="buy" options={{ href: null }} />
       <Tabs.Screen
         name="profile"
         options={{
@@ -61,6 +59,8 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} />,
         }}
       />
+      {/* Tracking (full financial plan) stays reachable but off the main bar. */}
+      <Tabs.Screen name="tracking" options={{ href: null }} />
     </Tabs>
   );
 }

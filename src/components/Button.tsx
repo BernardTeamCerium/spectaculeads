@@ -69,7 +69,7 @@ const variantStyles: Record<Variant, { container: ViewStyle; label: any }> = {
   },
   secondary: {
     container: {
-      backgroundColor: colors.white,
+      backgroundColor: colors.card,
       borderWidth: 1,
       borderColor: colors.border,
     },

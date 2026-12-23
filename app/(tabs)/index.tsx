@@ -19,7 +19,7 @@ function greeting() {
 const STATUS_META: { status: LeadStatus; label: string; color: string }[] = [
   { status: 'Available', label: 'New', color: colors.teal },
   { status: 'Contacted', label: 'Contacted', color: colors.warning },
-  { status: 'Delivered', label: 'Delivered', color: colors.indigo },
+  { status: 'Delivered', label: 'Delivered', color: '#9AA3C0' },
   { status: 'Appointment Set', label: 'Converted', color: colors.success },
 ];
 
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: radii.pill,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radii.lg,
     padding: spacing.lg,
     marginTop: spacing.sm,

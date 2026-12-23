@@ -156,10 +156,10 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: 'rgba(32,35,78,0.14)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   progressDotOn: { backgroundColor: colors.teal },
-  progressLine: { flex: 1, height: 2, backgroundColor: 'rgba(32,35,78,0.12)' },
+  progressLine: { flex: 1, height: 2, backgroundColor: 'rgba(255,255,255,0.12)' },
   progressLineOn: { backgroundColor: colors.teal },
   body: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   title: {
