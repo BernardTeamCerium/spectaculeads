@@ -22,7 +22,7 @@ const STEPS: StepItem[] = [
   {
     icon: 'map-outline',
     title: 'Get your roadmap',
-    body: 'We reverse-engineer the deals, appointments, and leads to hit your goal.',
+    body: 'We reverse-engineer the leads and appointments to hit your goal — and show your growth upside.',
   },
   {
     icon: 'rocket-outline',
