@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, H1, H2, Screen, StatusBadge } from '../../src/components';
 import { fullName, initials } from '../../src/data/mock';
-import { leadsPerMonth } from '../../src/lib/incomePlan';
+import { computeIncomePlan } from '../../src/lib/incomePlanner';
 import { useApp } from '../../src/state/AppState';
 import { LeadStatus } from '../../src/types';
 import { colors, fonts, radii, spacing } from '../../src/theme';
@@ -25,7 +25,8 @@ const STATUS_META: { status: LeadStatus; label: string; color: string }[] = [
 
 export default function Home() {
   const router = useRouter();
-  const { user, credits, leads, planResults } = useApp();
+  const { user, credits, leads, plannerInputs } = useApp();
+  const plan = computeIncomePlan(plannerInputs);
 
   const firstName = user.name.split(' ')[0];
   const counts = (s: LeadStatus) => leads.filter((l) => l.status === s).length;
@@ -37,8 +38,10 @@ export default function Home() {
   const closedCount = closedDeals.length;
   const closedRevenue = closedDeals.reduce((sum, l) => sum + (l.closedAmount ?? 0), 0);
 
-  // Progress toward the income goal, from real closed dollars.
-  const goal = planResults.projectedIncome;
+  // Progress toward the income goal — unified with the Goals income planner.
+  const goal = plannerInputs.annualGoal;
+  const dealsTarget = Math.round(plan.salesPerWeek * plannerInputs.workingWeeks);
+  const leadsTarget = plannerInputs.leadsPerWeek * plannerInputs.workingWeeks;
   const pct = goal > 0 ? Math.min(100, Math.round((closedRevenue / goal) * 100)) : 0;
   const recent = leads.slice(0, 3);
 
@@ -76,7 +79,7 @@ export default function Home() {
           <View style={styles.goalStat}>
             <Text style={styles.goalStatValue}>
               {closedCount}
-              <Text style={styles.goalStatOf}> / {planResults.dealsNeeded}</Text>
+              <Text style={styles.goalStatOf}> / {dealsTarget}</Text>
             </Text>
             <Text style={styles.goalStatLabel}>deals closed</Text>
           </View>
@@ -84,7 +87,7 @@ export default function Home() {
           <View style={styles.goalStat}>
             <Text style={styles.goalStatValue}>
               {worked}
-              <Text style={styles.goalStatOf}> / {planResults.leadsNeeded}</Text>
+              <Text style={styles.goalStatOf}> / {leadsTarget}</Text>
             </Text>
             <Text style={styles.goalStatLabel}>leads worked</Text>
           </View>
@@ -150,7 +153,7 @@ export default function Home() {
         <View style={{ flex: 1 }}>
           <Text style={styles.buyTitle}>Hit your goal faster</Text>
           <Body muted style={{ fontSize: 13 }}>
-            Your plan needs ~{leadsPerMonth(planResults.leadsNeeded)} leads/month. Top up to stay on pace.
+            Your plan needs ~{plannerInputs.leadsPerWeek} leads/week. Top up to stay on pace.
           </Body>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.muted} />
