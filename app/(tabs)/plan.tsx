@@ -1,15 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WeeklyCheckIn } from '../../src/components/WeeklyCheckIn';
-import { computeIncomePlan, DEFAULT_PLANNER_INPUTS } from '../../src/lib/incomePlanner';
+import { computeIncomePlan } from '../../src/lib/incomePlanner';
+import { useApp } from '../../src/state/AppState';
 import { colors, fonts, radii, spacing } from '../../src/theme';
 import { compactMoney, money } from '../../src/utils/format';
 
-const I = DEFAULT_PLANNER_INPUTS;
-
 export default function Goals() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { plannerInputs: I } = useApp();
   const r = computeIncomePlan(I);
   const pctFill = Math.max(2, Math.min(100, r.pctOfGoal));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => I.annualGoal * f);
@@ -33,6 +35,10 @@ export default function Goals() {
             <Text style={styles.title}>Income planner</Text>
             <Text style={styles.sub}>Your weekly goal accountability</Text>
           </View>
+          <Pressable style={styles.edit} onPress={() => router.push('/scenario')}>
+            <Ionicons name="create-outline" size={14} color={colors.teal} />
+            <Text style={styles.editText}>Edit plan</Text>
+          </Pressable>
         </View>
 
         {/* Weekly accountability check-in */}
@@ -104,6 +110,12 @@ export default function Goals() {
           <IRow k="Working weeks" v={`${I.workingWeeks}`} last />
         </View>
 
+        <Pressable style={styles.scenarioBtn} onPress={() => router.push('/scenario')}>
+          <Ionicons name="options-outline" size={18} color={colors.teal} />
+          <Text style={styles.scenarioText}>Open scenario planner</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.teal} />
+        </Pressable>
+
         <Text style={styles.note}>
           Accountability check-in is sent automatically every Monday at 9:00 AM. Gross commission
           before expenses and taxes.
@@ -145,6 +157,30 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: fonts.heading, fontSize: 22, color: colors.text, letterSpacing: -0.4 },
   sub: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 1 },
+  edit: {
+    marginLeft: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(39,183,206,0.12)',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+  },
+  editText: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.teal },
+  scenarioBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(39,183,206,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(39,183,206,0.25)',
+    borderRadius: radii.lg,
+    paddingVertical: spacing.lg,
+    marginTop: spacing.lg,
+  },
+  scenarioText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.teal },
 
   hero: {
     backgroundColor: colors.indigo,

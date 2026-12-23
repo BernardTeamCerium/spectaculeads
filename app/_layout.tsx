@@ -67,6 +67,8 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
             <Stack.Screen name="income" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="lead/[id]" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="scenario" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="compare" options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
           </Stack>
           <InstallHint />

@@ -8,6 +8,7 @@ import {
   SAMPLE_LEADS,
 } from '../data/mock';
 import { computePlan, DEFAULT_PLAN_INPUTS } from '../lib/incomePlan';
+import { DEFAULT_PLANNER_INPUTS, PlannerInputs } from '../lib/incomePlanner';
 import {
   CreditPackage,
   FinancialAccount,
@@ -69,6 +70,10 @@ interface AppStateShape {
   planComplete: boolean;
   setPlanComplete: (v: boolean) => void;
 
+  // income planner (Goals + Scenario planner)
+  plannerInputs: PlannerInputs;
+  setPlannerInputs: (p: Partial<PlannerInputs>) => void;
+
   // licenses
   licenses: License[];
   submitLicense: (input: { state: string; type: string; fileName: string }) => void;
@@ -101,6 +106,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [leads, setLeads] = useState<Lead[]>(SAMPLE_LEADS);
   const [planInputs, setPlanInputsState] = useState<PlanInputs>(DEFAULT_PLAN_INPUTS);
   const [planComplete, setPlanComplete] = useState(false);
+  const [plannerInputs, setPlannerInputsState] = useState<PlannerInputs>(DEFAULT_PLANNER_INPUTS);
   const [licenses, setLicenses] = useState<License[]>(seedLicenses);
   const [financialAccounts, setFinancialAccounts] = useState<FinancialAccount[]>(FINANCIAL_ACCOUNTS);
   const [user, setUser] = useState<UserProfile>({
@@ -185,6 +191,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setPlanInputsState((prev) => ({ ...prev, ...p }));
   }, []);
 
+  const setPlannerInputs = useCallback((p: Partial<PlannerInputs>) => {
+    setPlannerInputsState((prev) => ({ ...prev, ...p }));
+  }, []);
+
   const submitLicense = useCallback(
     (input: { state: string; type: string; fileName: string }) => {
       setLicenses((prev) => [
@@ -220,6 +230,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setTransactions([]);
     setLeads(SAMPLE_LEADS);
     setPlanInputsState(DEFAULT_PLAN_INPUTS);
+    setPlannerInputsState(DEFAULT_PLANNER_INPUTS);
     setPlanComplete(false);
     setLicenses(seedLicenses());
     setFinancialAccounts(FINANCIAL_ACCOUNTS);
@@ -248,6 +259,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       planResults,
       planComplete,
       setPlanComplete,
+      plannerInputs,
+      setPlannerInputs,
       licenses,
       submitLicense,
       verifyLicense,
@@ -274,6 +287,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setPlanInputs,
       planResults,
       planComplete,
+      plannerInputs,
+      setPlannerInputs,
       licenses,
       submitLicense,
       verifyLicense,

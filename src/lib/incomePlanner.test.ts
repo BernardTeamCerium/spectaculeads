@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { computeIncomePlan, DEFAULT_PLANNER_INPUTS } from './incomePlanner.ts';
+import { computeIncomePlan, DEFAULT_PLANNER_INPUTS, minLeadsPerWeek } from './incomePlanner.ts';
 
 test('defaults project $1,008,000 — on target vs the $1M goal', () => {
   const r = computeIncomePlan(DEFAULT_PLANNER_INPUTS);
@@ -20,6 +20,11 @@ test('fewer leads/week falls behind the goal', () => {
   assert.ok(r.projectedAnnual < DEFAULT_PLANNER_INPUTS.annualGoal);
   assert.ok(r.delta < 0);
   assert.ok(!r.onTarget);
+});
+
+test('minLeadsPerWeek: 8 at 30% close, 5 at 50% close', () => {
+  assert.equal(minLeadsPerWeek(DEFAULT_PLANNER_INPUTS), 8);
+  assert.equal(minLeadsPerWeek({ ...DEFAULT_PLANNER_INPUTS, closeRate: 0.5 }), 5);
 });
 
 test('a higher close rate lifts the projection', () => {

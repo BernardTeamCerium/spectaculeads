@@ -43,6 +43,17 @@ export interface PlannerResult {
   onTarget: boolean;
 }
 
+/**
+ * The minimum whole leads/week needed to hit the annual goal, holding the
+ * other inputs fixed. Used by the "Find leads needed" scenario mode.
+ */
+export function minLeadsPerWeek(i: PlannerInputs): number {
+  const perLeadPerWeek =
+    i.showRate * i.closeRate * i.avgCase * i.commissionRate * i.workingWeeks;
+  if (perLeadPerWeek <= 0) return 0;
+  return Math.ceil(i.annualGoal / perLeadPerWeek);
+}
+
 export function computeIncomePlan(i: PlannerInputs): PlannerResult {
   const apptsPerWeek = i.leadsPerWeek * i.showRate;
   const salesPerWeek = apptsPerWeek * i.closeRate;
